@@ -65,4 +65,4 @@ with main_col:
     else:
         head_left, head_right = st.columns([2.2, 1.2])
         with head_left:
-            st.title("Laboratoire de Physique & Trajectoire 3D
+            st.title("Laboratoire de Physique & Trajectoire 3D")
