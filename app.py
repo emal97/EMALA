@@ -66,3 +66,78 @@ with main_col:
         head_left, head_right = st.columns([2.2, 1.2])
         with head_left:
             st.title("Laboratoire de Physique & Trajectoire 3D")
+            st.caption(
+                "Simulateur de moteur physique en temps réel (Calculs vectoriels et cinématiques)."
+            )
+        with head_right:
+            b1, b2, b3 = st.columns(3)
+            b1.button("Lune", on_click=set_preset, args=(1.62,), use_container_width=True)
+            b2.button("Mars", on_click=set_preset, args=(3.72,), use_container_width=True)
+            b3.button(
+                "Reset",
+                on_click=set_preset,
+                args=(9.81, 50.0, 45.0),
+                use_container_width=True,
+            )
+
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            v0 = st.slider(
+                "Vitesse Initiale (m/s)",
+                min_value=5.0,
+                max_value=150.0,
+                step=1.0,
+                key="v0",
+            )
+        with c2:
+            angle = st.slider(
+                "Angle de Tir (Degrés)",
+                min_value=1.0,
+                max_value=89.0,
+                step=1.0,
+                key="angle",
+            )
+        with c3:
+            gravity = st.slider(
+                "Gravité (m/s²)",
+                min_value=1.0,
+                max_value=25.0,
+                step=0.01,
+                key="gravity",
+            )
+
+        vx, vy, flight_time, max_height, range_m = compute_ballistics(
+            v0, angle, gravity
+        )
+
+        k1, k2, k3 = st.columns(3)
+        k1.metric("Portée Maximale", f"{range_m:.2f} m")
+        k2.metric("Hauteur Atteinte", f"{max_height:.2f} m")
+        k3.metric("Temps de Vol", f"{flight_time:.2f} s")
+
+        nb_points = 100
+        safe_time = max(flight_time, 0.01)
+        points = []
+        for i in range(nb_points + 1):
+            t_i = (safe_time * i) / nb_points
+            x_i = vx * t_i
+            y_i = max(0.0, vy * t_i - 0.5 * gravity * (t_i**2))
+            points.append({"X (m)": x_i, "Y (m)": y_i})
+
+        st.line_chart(points, x="X (m)", y="Y (m)", color="#38bdf8")
+
+with social_col:
+    with st.container(border=True):
+        st.subheader("Panneau social")
+        st.caption("Groupe : Session Studio")
+        st.divider()
+        st.markdown("**Emala!** (Développeur Principal)")
+        st.markdown("**Membres du Studio :**")
+        st.markdown("**Alex_Dev**  \n:green[Édition de shaders]")
+        st.markdown("**NvidiaEng**  \n:green[Optimisation CUDA]")
+        st.write("")
+        if st.button("Ouvrir le Chat Studio", use_container_width=True):
+            st.session_state.chat_open = not st.session_state.chat_open
+
+        if st.session_state.chat_open:
+            st.info("Chat Studio connecté à **Session Studio**.")
